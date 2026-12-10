@@ -1,69 +1,243 @@
-""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-"Visual stuff
-""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-"Turn syntax highlighting on
-syntax on
+" ~/.vimrc — Vim 9.2
+" Plugins are native packages: ~/.vim/pack/plugins/start/* (update: see :help packages)
 
-"Insert 8 spaces when tab is pressed (if not softtabstop is set)
-set tabstop=8
-"Insert space characters when tab is pressed
-set expandtab
-"Insert 4 spaces when tab is pressed (overrides tabstop if expandtab is set)
-set softtabstop=4
-"Controls how many spaces are indented when > and < is used
-set shiftwidth=4
+" Vim's own sane defaults (skipped automatically once a ~/.vimrc exists).
+unlet! skip_defaults_vim
+source $VIMRUNTIME/defaults.vim
 
-"Remove trailing whitespace for .py/.yml/.init/.rst/.spec files
-autocmd BufWritePre *.py :%s/\s\+$//e
-autocmd BufWritePre *.yml :%s/\s\+$//e
-autocmd BufWritePre *.init :%s/\s\+$//e
-autocmd BufWritePre *.rst %s/\s\+$//e
-autocmd BufWritePre *.spec %s/\s\+$//e
-autocmd BufWritePre *.conf %s/\s\+$//e
+let mapleader = ' '
 
-"Show line numbers
-set number
-"Show ruler on bottom of vim
-set ruler
+" ---------------------------------------------------------------- built-in packages
+packadd! comment        " gcc / gc{motion} to toggle comments
+packadd! editorconfig   " respect .editorconfig files
+packadd! hlyank         " briefly highlight yanked text
+packadd! matchit        " % jumps between if/else/end, HTML tags, ...
+packadd! nohlsearch     " clear search highlight once the cursor moves away
 
-"Ignore case when searching
-set ignorecase
-"Set smartcace on (aka step will find stepbrother and Steps, but Step wont
-"find stepbrother)
-set smartcase
-"Highlight search results
-set hlsearch
+" ---------------------------------------------------------------- general
+set hidden                      " switch buffers without saving
+set autoread                    " reload files changed outside Vim
+set mouse=a
+set belloff=all
+set updatetime=300              " faster CursorHold (git signs)
+set history=1000
+set viminfo='200,<500,s10,h     " Fedora's /etc/vimrc keeps only 20 files
+set encoding=utf-8
 
+" Swap, backup and persistent undo kept out of the working directory.
+for s:dir in ['swap', 'backup', 'undo']
+  if !isdirectory($HOME . '/.vim/' . s:dir)
+    call mkdir($HOME . '/.vim/' . s:dir, 'p', 0700)
+  endif
+endfor
+set directory=~/.vim/swap//
+set backupdir=~/.vim/backup//
+set undodir=~/.vim/undo//
+set backup undofile
+
+" ---------------------------------------------------------------- UI
+set number relativenumber
+set cursorline
+set signcolumn=yes
+set laststatus=2
 set showmatch
-set mat=2
+set splitright splitbelow
+set scrolloff=8 sidescrolloff=8
+set smoothscroll
+set linebreak breakindent       " soft-wrap at word boundaries, keep indent
+set list listchars=tab:»\ ,trail:·,nbsp:␣,extends:›,precedes:‹
+set fillchars=vert:│,fold:\ ,eob:\ 
+set shortmess+=cI
+set jumpoptions=stack
 
-"Set colorscheme
-"colorscheme pychimp
+if $COLORTERM =~# 'truecolor\|24bit' || has('gui_running')
+  set termguicolors
+endif
+set background=dark
+colorscheme habamax
 
-"Show a blue vertical line on the 80th character (pep8 compliant)
-if exists('+colorcolumn')
-  highlight ColorColumn ctermbg=23
-  call matchadd('ColorColumn', '\%80v', 100)
-else
-  au BufWinEnter * let w:m2=matchadd('ErrorMsg', '\%>80v.\+', -1)
+" Bar cursor in insert mode, underline in replace mode, block elsewhere.
+let &t_SI = "\e[6 q"
+let &t_SR = "\e[4 q"
+let &t_EI = "\e[2 q"
+
+" Statusline: file, flags, git branch, filetype, position.
+function! s:GitBranch() abort
+  let l:head = get(b:, 'gitbranch_head', '')
+  return empty(l:head) ? '' : '  ' . l:head . ' '
+endfunction
+function! s:CacheBranch() abort
+  let b:gitbranch_head = ''
+  if empty(&buftype) && executable('git')
+    let l:out = trim(system('git -C ' . shellescape(expand('%:p:h')) . ' branch --show-current 2>/dev/null'))
+    if !v:shell_error
+      let b:gitbranch_head = l:out
+    endif
+  endif
+endfunction
+augroup statusline_git
+  autocmd!
+  autocmd BufEnter,FocusGained,ShellCmdPost * call s:CacheBranch()
+augroup END
+let &statusline = ' %f %h%m%r%{' . expand('<SID>') . 'GitBranch()}%=%y  %{&fenc ?? &enc}  %l:%c  %p%% '
+
+" ---------------------------------------------------------------- editing
+set expandtab shiftwidth=4 softtabstop=-1 tabstop=8
+set autoindent smartindent shiftround
+set nojoinspaces
+set virtualedit=block
+set formatoptions+=j            " remove comment leader when joining lines
+set diffopt+=algorithm:histogram
+
+" ---------------------------------------------------------------- search
+set ignorecase smartcase hlsearch incsearch
+if executable('rg')
+  set grepprg=rg\ --vimgrep\ --smart-case\ --hidden\ -g\ '!.git'
+  set grepformat=%f:%l:%c:%m
 endif
 
-""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" Settings
-""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-set nomodeline
-"set cursorline
-set laststatus=2
-set statusline=%t[%{strlen(&fenc)?&fenc:'none'},%{&ff}]%h%m%r%y%=%c,%l/%L\ %P
- 
-" Greek mapping for normal mode
-set langmap=ΑA,ΒB,ΨC,ΔD,ΕE,ΦF,ΓG,ΗH,ΙI,ΞJ,ΚK,ΛL,ΜM,ΝN,ΟO,ΠP,QQ,ΡR
-set langmap+=ΣS,ΤT,ΘU,ΩV,WW,ΧX,ΥY,ΖZ,αa,βb,ψc,δd,εe,φf,γg,ηh,ιi,ξj
-set langmap+=κk,λl,μm,νn,οo,πp,qq,ρr,σs,τt,θu,ωv,ςw,χx,υy,ζz
+" ---------------------------------------------------------------- completion
+" Command line: popup suggestions as you type (:, / and ?).
+set wildmenu wildignorecase
+set wildmode=noselect:lastused,full
+set wildoptions=pum,fuzzy
+set wildignore+=*.o,*.pyc,*/.git/*,*/node_modules/*,*/target/*,*/dist/*,*/build/*
+set pumheight=15
 
-"Enable mouse in vim
-set mouse=a
+" Insert mode: suggestions from open buffers as you type.
+set autocomplete autocompletedelay=80
+set complete=.^5,w^5,b^5,u^5
+set completeopt=menuone,noselect,popup,fuzzy
 
-"Set spell checking languages
-set spelllang=en,el
+" Fuzzy, project-wide :find (respects .gitignore when ripgrep is available).
+let s:filescache = []
+function! FuzzyFind(arg, _) abort
+  if empty(s:filescache)
+    autocmd CmdlineLeave : ++once let s:filescache = []
+    if executable('rg')
+      let s:filescache = systemlist('rg --files --hidden -g "!.git" 2>/dev/null')
+    else
+      let s:filescache = filter(expand('**', 1, 1), '!isdirectory(v:val)')
+    endif
+  endif
+  return empty(a:arg) ? s:filescache : matchfuzzy(s:filescache, a:arg)
+endfunction
+set findfunc=FuzzyFind
 
+augroup cmdline_complete
+  autocmd!
+  autocmd CmdlineChanged [:\/\?] call wildtrigger()
+  " :find without picking an item opens the best match.
+  autocmd CmdlineLeavePre :
+        \ if getcmdline() =~# '^\s*fin\%[d]\s' && get(cmdcomplete_info(), 'matches', []) != []
+        \     && cmdcomplete_info().selected == -1 |
+        \   call setcmdline('find ' . cmdcomplete_info().matches[0]) |
+        \ endif
+augroup END
+
+" ---------------------------------------------------------------- system clipboard
+" This Vim build has no +clipboard; route "+ and "* through wl-clipboard instead.
+if executable('wl-copy') && executable('wl-paste')
+  function! s:WlAvailable() abort
+    return !empty($WAYLAND_DISPLAY)
+  endfunction
+  function! s:WlCopy(reg, type, lines) abort
+    let l:text = join(a:lines, "\n") . (a:type ==# 'V' ? "\n" : '')
+    silent call system('wl-copy' . (a:reg ==# '*' ? ' --primary' : ''), l:text)
+  endfunction
+  function! s:WlPaste(reg) abort
+    silent let l:text = system('wl-paste --no-newline' . (a:reg ==# '*' ? ' --primary' : '') . ' 2>/dev/null')
+    if v:shell_error
+      return ('', [])
+    endif
+    let l:linewise = l:text =~# '\n$'
+    let l:lines = split(l:text, "\n", 1)
+    if l:linewise
+      call remove(l:lines, -1)
+    endif
+    return (l:linewise ? 'V' : 'v', l:lines)
+  endfunction
+  let v:clipproviders['wl'] = {
+        \ 'available': function('s:WlAvailable'),
+        \ 'copy': {'+': function('s:WlCopy'), '*': function('s:WlCopy')},
+        \ 'paste': {'+': function('s:WlPaste'), '*': function('s:WlPaste')},
+        \ }
+  set clipmethod^=wl
+endif
+
+" ---------------------------------------------------------------- mappings
+" Y yanks to end of line, like D and C.
+nnoremap Y y$
+
+" System clipboard.
+nnoremap <Leader>y "+y
+xnoremap <Leader>y "+y
+nnoremap <Leader>Y "+y$
+nnoremap <Leader>p "+p
+xnoremap <Leader>p "+p
+nnoremap <Leader>P "+P
+
+" Files, buffers, grep.
+nnoremap <Leader>f :find<Space>
+nnoremap <Leader>b :buffer<Space>
+nnoremap <Leader>e :Explore<CR>
+nnoremap <Leader>/ :silent grep!<Space>
+nnoremap <Leader>* :silent grep! -w <C-R>=shellescape(expand('<cword>'))<CR><CR>
+nnoremap <Leader>w :update<CR>
+nnoremap <Leader>q :quit<CR>
+
+" Command-line history stays on <Up>/<Down> even with the popup menu.
+cnoremap <expr> <Up>   wildmenumode() ? "\<C-E>\<Up>"   : "\<Up>"
+cnoremap <expr> <Down> wildmenumode() ? "\<C-E>\<Down>" : "\<Down>"
+
+" Insert-mode completion: <Tab>/<S-Tab> cycle the popup, <CR> accepts.
+inoremap <expr> <Tab>   pumvisible() ? "\<C-N>" : "\<Tab>"
+inoremap <expr> <S-Tab> pumvisible() ? "\<C-P>" : "\<S-Tab>"
+inoremap <expr> <CR>    pumvisible() && complete_info(['selected']).selected != -1 ? "\<C-Y>" : "\<CR>"
+
+" Window navigation.
+nnoremap <C-H> <C-W>h
+nnoremap <C-J> <C-W>j
+nnoremap <C-K> <C-W>k
+nnoremap <C-L> <C-W>l
+
+" Buffers and quickfix.
+nnoremap [b :bprevious<CR>
+nnoremap ]b :bnext<CR>
+nnoremap [q :cprevious<CR>zz
+nnoremap ]q :cnext<CR>zz
+
+" Move selected lines; keep selection when indenting.
+xnoremap J :move '>+1<CR>gv=gv
+xnoremap K :move '<-2<CR>gv=gv
+xnoremap < <gv
+xnoremap > >gv
+
+" Paste over a selection without losing the yanked text.
+xnoremap p P
+
+" ---------------------------------------------------------------- autocommands
+augroup vimrc
+  autocmd!
+  " Pick up external changes when returning to Vim.
+  autocmd FocusGained,BufEnter,CursorHold * if mode() !=# 'c' && getcmdwintype() ==# '' | silent! checktime | endif
+  " Open the quickfix list after :grep / :make.
+  autocmd QuickFixCmdPost [^l]* cwindow
+  autocmd QuickFixCmdPost l* lwindow
+  " Equalize splits when the terminal is resized.
+  autocmd VimResized * wincmd =
+  " Two-space indent for languages that conventionally use it.
+  autocmd FileType javascript,typescript,typescriptreact,javascriptreact,json,jsonc,yaml,html,css,scss,vue,svelte,lua,ruby,nix
+        \ setlocal shiftwidth=2
+  " Go and Makefiles use real tabs.
+  autocmd FileType go,make setlocal noexpandtab shiftwidth=0
+  " Prose: wrap and spellcheck.
+  autocmd FileType markdown,gitcommit,text setlocal spell spelllang=en
+augroup END
+
+" ---------------------------------------------------------------- plugins
+" vim-gitgutter: ]c / [c jump between hunks, <Leader>hp preview, <Leader>hs stage, <Leader>hu undo.
+let g:gitgutter_sign_added = '▎'
+let g:gitgutter_sign_modified = '▎'
+let g:gitgutter_sign_removed = '▁'
+let g:gitgutter_sign_modified_removed = '▎'
