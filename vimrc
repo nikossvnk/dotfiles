@@ -54,18 +54,45 @@ if $COLORTERM =~# 'truecolor\|24bit' || has('gui_running')
   set termguicolors
 endif
 set background=dark
-colorscheme habamax
+set noshowmode                  " the statusline shows the mode
+
+" Catppuccin Mocha palette for the statusline (matches the colorscheme).
+function! s:StatuslineColors() abort
+  let l:c = {'crust': ['#11111b', 233], 'mantle': ['#181825', 234], 'surface0': ['#313244', 236],
+        \ 'surface1': ['#45475a', 238], 'text': ['#cdd6f4', 189], 'overlay': ['#7f849c', 103],
+        \ 'blue': ['#89b4fa', 111], 'green': ['#a6e3a1', 151], 'mauve': ['#cba6f7', 183],
+        \ 'peach': ['#fab387', 216], 'red': ['#f38ba8', 211], 'yellow': ['#f9e2af', 223]}
+  let l:groups = {
+        \ 'StlNormal': ['crust', 'blue', 'bold'], 'StlInsert': ['crust', 'green', 'bold'],
+        \ 'StlVisual': ['crust', 'mauve', 'bold'], 'StlReplace': ['crust', 'red', 'bold'],
+        \ 'StlCommand': ['crust', 'peach', 'bold'], 'StlTerminal': ['crust', 'yellow', 'bold'],
+        \ 'StlSection': ['text', 'surface1', 'NONE'], 'StlFile': ['text', 'surface0', 'bold'],
+        \ 'StlMod': ['peach', 'surface0', 'bold'], 'StlMid': ['overlay', 'mantle', 'NONE'],
+        \ 'StlAdd': ['green', 'mantle', 'NONE'], 'StlChange': ['yellow', 'mantle', 'NONE'],
+        \ 'StlDel': ['red', 'mantle', 'NONE'], 'StatusLineNC': ['overlay', 'mantle', 'NONE'],
+        \ 'StatusLine': ['text', 'mantle', 'NONE']}
+  for [l:name, l:spec] in items(l:groups)
+    let [l:fg, l:bg, l:attr] = [l:c[l:spec[0]], l:c[l:spec[1]], l:spec[2]]
+    execute printf('highlight %s guifg=%s guibg=%s ctermfg=%d ctermbg=%d gui=%s cterm=%s',
+          \ l:name, l:fg[0], l:bg[0], l:fg[1], l:bg[1], l:attr, l:attr)
+  endfor
+  " Subtler UI chrome.
+  highlight VertSplit guibg=NONE ctermbg=NONE
+  highlight SignColumn guibg=NONE ctermbg=NONE
+  highlight CursorLineNr gui=bold cterm=bold
+endfunction
+augroup statusline_colors
+  autocmd!
+  autocmd ColorScheme * call s:StatuslineColors()
+augroup END
+colorscheme catppuccin
 
 " Bar cursor in insert mode, underline in replace mode, block elsewhere.
 let &t_SI = "\e[6 q"
 let &t_SR = "\e[4 q"
 let &t_EI = "\e[2 q"
 
-" Statusline: file, flags, git branch, filetype, position.
-function! s:GitBranch() abort
-  let l:head = get(b:, 'gitbranch_head', '')
-  return empty(l:head) ? '' : '  ' . l:head . ' '
-endfunction
+" Statusline: mode, git branch, file, flags | git changes, filetype, encoding, position.
 function! s:CacheBranch() abort
   let b:gitbranch_head = ''
   if empty(&buftype) && executable('git')
@@ -78,8 +105,40 @@ endfunction
 augroup statusline_git
   autocmd!
   autocmd BufEnter,FocusGained,ShellCmdPost * call s:CacheBranch()
+  autocmd ModeChanged * redrawstatus
 augroup END
-let &statusline = ' %f %h%m%r%{' . expand('<SID>') . 'GitBranch()}%=%y  %{&fenc ?? &enc}  %l:%c  %p%% '
+
+let s:modes = {
+      \ 'n': ['NORMAL', 'StlNormal'], 'i': ['INSERT', 'StlInsert'], 'R': ['REPLACE', 'StlReplace'],
+      \ 'v': ['VISUAL', 'StlVisual'], 'V': ['V-LINE', 'StlVisual'], "\<C-V>": ['V-BLOCK', 'StlVisual'],
+      \ 's': ['SELECT', 'StlVisual'], 'S': ['S-LINE', 'StlVisual'], "\<C-S>": ['S-BLOCK', 'StlVisual'],
+      \ 'c': ['COMMAND', 'StlCommand'], 't': ['TERMINAL', 'StlTerminal']}
+
+function! Statusline() abort
+  let l:buf = winbufnr(g:statusline_winid)
+  let l:name = ' %<%f '
+  if g:statusline_winid != win_getid()
+    return l:name . '%m%r%=%l:%c '
+  endif
+  let [l:label, l:hl] = get(s:modes, mode()[0], ['NORMAL', 'StlNormal'])
+  let l:s = '%#' . l:hl . '# ' . l:label . ' '
+  let l:branch = getbufvar(l:buf, 'gitbranch_head', '')
+  if !empty(l:branch)
+    let l:s .= '%#StlSection# ⎇ ' . l:branch . ' '
+  endif
+  let l:s .= '%#StlFile#' . l:name . '%#StlMod#%{&modified ? "● " : ""}%{&readonly ? "[RO] " : ""}'
+  let l:s .= '%#StlMid#%h%w%q%='
+  if exists('*GitGutterGetHunkSummary')
+    let [l:a, l:m, l:r] = GitGutterGetHunkSummary()
+    let l:s .= (l:a ? '%#StlAdd#+' . l:a . ' ' : '') . (l:m ? '%#StlChange#~' . l:m . ' ' : '')
+          \ . (l:r ? '%#StlDel#-' . l:r . ' ' : '')
+  endif
+  let l:s .= '%#StlMid# %{&filetype} '
+  let l:s .= '%#StlSection# %{&fenc ?? &enc}%{&ff ==# "unix" ? "" : " " . &ff} '
+  let l:s .= '%#' . l:hl . '# %l:%c %p%% '
+  return l:s
+endfunction
+set statusline=%!Statusline()
 
 " ---------------------------------------------------------------- editing
 set expandtab shiftwidth=4 softtabstop=-1 tabstop=8
