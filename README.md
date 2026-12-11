@@ -23,6 +23,14 @@ ln -sf "$PWD/bashrc" ~/.bashrc
 
 Machine-specific bits go in `~/.bashrc.d/*`.
 
+## tmux
+
+Prefix `Ctrl-a`. Splits `|` / `-`, panes `h j k l` (resize `H J K L`), copy mode `v` then `v`/`y` (copies to the system clipboard), reload `r`.
+
+```sh
+ln -s "$PWD/tmux.conf" ~/.tmux.conf
+```
+
 ## fish, Starship, Ghostty
 
 Catppuccin Mocha everywhere. Needs [Starship](https://starship.rs), `fastfetch`, `lsd` and `bat`;
