@@ -105,8 +105,6 @@ style = 'blue'
 min_time = 2000
 format = '[─\[](frame)[took $duration]($style)[\]](frame)'
 style = 'dim'
-show_notifications = true
-min_time_to_notify = 45000
 
 [character]
 success_symbol = '[\$](bold frost)'
