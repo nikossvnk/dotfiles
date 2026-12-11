@@ -13,6 +13,16 @@ done
 vim +'helptags ALL' +q
 ```
 
+## bash
+
+Standalone `bashrc` (works without the extras; uses Starship, `lsd` and `bat` when installed):
+
+```sh
+ln -sf "$PWD/bashrc" ~/.bashrc
+```
+
+Machine-specific bits go in `~/.bashrc.d/*`.
+
 ## fish, Starship, Ghostty
 
 Catppuccin Mocha everywhere. Needs [Starship](https://starship.rs), `fastfetch`, `lsd` and `bat`;
