@@ -12,3 +12,14 @@ for r in tpope/vim-surround tpope/vim-repeat airblade/vim-gitgutter; do
 done
 vim +'helptags ALL' +q
 ```
+
+## fish, Starship, Ghostty
+
+Catppuccin Mocha everywhere. Needs [Starship](https://starship.rs) and `fastfetch`;
+Ghostty ships the Nerd Font symbols the prompt uses.
+
+```sh
+ln -s "$PWD/config.fish" ~/.config/fish/config.fish
+ln -s "$PWD/starship.toml" ~/.config/starship.toml
+ln -s "$PWD/ghostty.config" ~/.config/ghostty/config.ghostty
+```
