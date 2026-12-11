@@ -56,36 +56,49 @@ endif
 set background=dark
 set noshowmode                  " the statusline shows the mode
 
-" Catppuccin Mocha palette for the statusline (matches the colorscheme).
-function! s:StatuslineColors() abort
-  let l:c = {'crust': ['#11111b', 233], 'mantle': ['#181825', 234], 'surface0': ['#313244', 236],
-        \ 'surface1': ['#45475a', 238], 'text': ['#cdd6f4', 189], 'overlay': ['#7f849c', 103],
-        \ 'blue': ['#89b4fa', 111], 'green': ['#a6e3a1', 151], 'mauve': ['#cba6f7', 183],
-        \ 'peach': ['#fab387', 216], 'red': ['#f38ba8', 211], 'yellow': ['#f9e2af', 223]}
+" Nord on a midnight background: the terminal's own background shows through.
+" Palette: midnight #11141a  night #1b1f27  polar #2e3440 #3b4252 #4c566a
+"          snow #d8dee9  frost #8fbcbb #88c0d0 #81a1c1 #5e81ac
+"          red #bf616a  orange #d08770  yellow #ebcb8b  green #a3be8c  purple #b48ead
+function! s:MidnightColors() abort
+  let l:c = {'night': ['#1b1f27', 234], 'polar1': ['#3b4252', 237], 'polar3': ['#4c566a', 240],
+        \ 'snow': ['#d8dee9', 253], 'frost': ['#88c0d0', 110], 'teal': ['#8fbcbb', 109],
+        \ 'blue': ['#5e81ac', 67], 'red': ['#bf616a', 131], 'orange': ['#d08770', 173],
+        \ 'yellow': ['#ebcb8b', 222], 'green': ['#a3be8c', 144], 'purple': ['#b48ead', 139]}
   let l:groups = {
-        \ 'StlNormal': ['crust', 'blue', 'bold'], 'StlInsert': ['crust', 'green', 'bold'],
-        \ 'StlVisual': ['crust', 'mauve', 'bold'], 'StlReplace': ['crust', 'red', 'bold'],
-        \ 'StlCommand': ['crust', 'peach', 'bold'], 'StlTerminal': ['crust', 'yellow', 'bold'],
-        \ 'StlSection': ['text', 'surface1', 'NONE'], 'StlFile': ['text', 'surface0', 'bold'],
-        \ 'StlMod': ['peach', 'surface0', 'bold'], 'StlMid': ['overlay', 'mantle', 'NONE'],
-        \ 'StlAdd': ['green', 'mantle', 'NONE'], 'StlChange': ['yellow', 'mantle', 'NONE'],
-        \ 'StlDel': ['red', 'mantle', 'NONE'], 'StatusLineNC': ['overlay', 'mantle', 'NONE'],
-        \ 'StatusLine': ['text', 'mantle', 'NONE']}
+        \ 'StlNormal': ['frost', 'night', 'bold'], 'StlInsert': ['green', 'night', 'bold'],
+        \ 'StlVisual': ['purple', 'night', 'bold'], 'StlReplace': ['red', 'night', 'bold'],
+        \ 'StlCommand': ['yellow', 'night', 'bold'], 'StlTerminal': ['teal', 'night', 'bold'],
+        \ 'StlSection': ['polar3', 'night', 'NONE'], 'StlFile': ['snow', 'night', 'NONE'],
+        \ 'StlMod': ['orange', 'night', 'bold'], 'StlMid': ['polar3', 'night', 'NONE'],
+        \ 'StlAdd': ['green', 'night', 'NONE'], 'StlChange': ['yellow', 'night', 'NONE'],
+        \ 'StlDel': ['red', 'night', 'NONE'], 'StatusLineNC': ['polar3', 'night', 'NONE'],
+        \ 'StatusLine': ['snow', 'night', 'NONE']}
   for [l:name, l:spec] in items(l:groups)
     let [l:fg, l:bg, l:attr] = [l:c[l:spec[0]], l:c[l:spec[1]], l:spec[2]]
     execute printf('highlight %s guifg=%s guibg=%s ctermfg=%d ctermbg=%d gui=%s cterm=%s',
           \ l:name, l:fg[0], l:bg[0], l:fg[1], l:bg[1], l:attr, l:attr)
   endfor
-  " Subtler UI chrome.
-  highlight VertSplit guibg=NONE ctermbg=NONE
-  highlight SignColumn guibg=NONE ctermbg=NONE
-  highlight CursorLineNr gui=bold cterm=bold
+  " Let the terminal's midnight background show through; keep the chrome quiet.
+  for l:group in ['Normal', 'NonText', 'EndOfBuffer', 'SignColumn', 'LineNr', 'FoldColumn', 'VertSplit',
+        \ 'GitGutterAdd', 'GitGutterChange', 'GitGutterDelete', 'GitGutterChangeDelete']
+    execute 'highlight' l:group 'guibg=NONE ctermbg=NONE'
+  endfor
+  highlight VertSplit guifg=#2e3440 ctermfg=236
+  highlight CursorLine guibg=#1b1f27 ctermbg=234
+  highlight CursorLineNr guifg=#88c0d0 guibg=NONE gui=bold ctermfg=110 ctermbg=NONE cterm=bold
 endfunction
-augroup statusline_colors
+augroup midnight_colors
   autocmd!
-  autocmd ColorScheme * call s:StatuslineColors()
+  autocmd ColorScheme nord call s:MidnightColors()
 augroup END
-colorscheme catppuccin
+let g:nord_italic = 1
+let g:nord_italic_comments = 1
+try
+  colorscheme nord               " ~/.vim/pack/plugins/start/nord-vim
+catch /E185/
+  colorscheme habamax
+endtry
 
 " Bar cursor in insert mode, underline in replace mode, block elsewhere.
 let &t_SI = "\e[6 q"
@@ -109,33 +122,33 @@ augroup statusline_git
 augroup END
 
 let s:modes = {
-      \ 'n': ['NORMAL', 'StlNormal'], 'i': ['INSERT', 'StlInsert'], 'R': ['REPLACE', 'StlReplace'],
-      \ 'v': ['VISUAL', 'StlVisual'], 'V': ['V-LINE', 'StlVisual'], "\<C-V>": ['V-BLOCK', 'StlVisual'],
-      \ 's': ['SELECT', 'StlVisual'], 'S': ['S-LINE', 'StlVisual'], "\<C-S>": ['S-BLOCK', 'StlVisual'],
-      \ 'c': ['COMMAND', 'StlCommand'], 't': ['TERMINAL', 'StlTerminal']}
+      \ 'n': ['NOR', 'StlNormal'], 'i': ['INS', 'StlInsert'], 'R': ['REP', 'StlReplace'],
+      \ 'v': ['VIS', 'StlVisual'], 'V': ['V-L', 'StlVisual'], "\<C-V>": ['V-B', 'StlVisual'],
+      \ 's': ['SEL', 'StlVisual'], 'S': ['S-L', 'StlVisual'], "\<C-S>": ['S-B', 'StlVisual'],
+      \ 'c': ['CMD', 'StlCommand'], 't': ['TRM', 'StlTerminal']}
 
+" Terminal-style statusline: [NOR] git:(main) file ●   +1 ~2 -3  vim │ utf-8 │ 12:4 37%
 function! Statusline() abort
   let l:buf = winbufnr(g:statusline_winid)
-  let l:name = ' %<%f '
+  let l:name = '%<%f '
   if g:statusline_winid != win_getid()
-    return l:name . '%m%r%=%l:%c '
+    return '      ' . l:name . '%m%r%=%l:%c '
   endif
-  let [l:label, l:hl] = get(s:modes, mode()[0], ['NORMAL', 'StlNormal'])
-  let l:s = '%#' . l:hl . '# ' . l:label . ' '
+  let [l:label, l:hl] = get(s:modes, mode()[0], ['NOR', 'StlNormal'])
+  let l:s = '%#' . l:hl . '# [' . l:label . '] '
   let l:branch = getbufvar(l:buf, 'gitbranch_head', '')
   if !empty(l:branch)
-    let l:s .= '%#StlSection# ⎇ ' . l:branch . ' '
+    let l:s .= '%#StlSection#git:(' . l:branch . ') '
   endif
-  let l:s .= '%#StlFile#' . l:name . '%#StlMod#%{&modified ? "● " : ""}%{&readonly ? "[RO] " : ""}'
+  let l:s .= '%#StlFile#' . l:name . '%#StlMod#%{&modified ? "● " : ""}%{&readonly ? "[ro] " : ""}'
   let l:s .= '%#StlMid#%h%w%q%='
   if exists('*GitGutterGetHunkSummary')
     let [l:a, l:m, l:r] = GitGutterGetHunkSummary()
     let l:s .= (l:a ? '%#StlAdd#+' . l:a . ' ' : '') . (l:m ? '%#StlChange#~' . l:m . ' ' : '')
           \ . (l:r ? '%#StlDel#-' . l:r . ' ' : '')
   endif
-  let l:s .= '%#StlMid# %{&filetype} '
-  let l:s .= '%#StlSection# %{&fenc ?? &enc}%{&ff ==# "unix" ? "" : " " . &ff} '
-  let l:s .= '%#' . l:hl . '# %l:%c %p%% '
+  let l:s .= '%#StlSection# %{&filetype} │ %{&fenc ?? &enc}%{&ff ==# "unix" ? "" : " " . &ff} │ '
+  let l:s .= '%#' . l:hl . '#%l:%c %p%% '
   return l:s
 endfunction
 set statusline=%!Statusline()

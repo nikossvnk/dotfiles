@@ -1,115 +1,76 @@
+! ~/.Xresources — xterm/uxterm and Xft; load with: xrdb -merge ~/.Xresources
+! Nord on a midnight background, matching Ghostty, tmux, Vim and fish.
+
+! ---------------------------------------------------------------- fonts
+Xft.antialias: true
+Xft.hinting:   true
+Xft.hintstyle: hintslight
+Xft.rgba:      rgb
+Xft.lcdfilter: lcddefault
+
+! ---------------------------------------------------------------- xterm (XTerm and UXTerm)
+*VT100.termName:         xterm-256color
+*VT100.faceName:         Hack:size=11
+*VT100.renderFont:       true
+*VT100.utf8:             2
+*VT100.locale:           true
+*VT100.saveLines:        50000
+*VT100.scrollBar:        false
+*VT100.scrollTtyOutput:  false
+*VT100.scrollKey:        true
+*VT100.metaSendsEscape:  true
+*VT100.backarrowKey:     false
+*VT100.ttyModes:         erase ^?
+*VT100.bellIsUrgent:     true
+*VT100.cursorBlink:      false
+*VT100.internalBorder:   6
+*VT100.boldMode:         false
+*VT100.colorBDMode:      false
+*VT100.allowBoldFonts:   true
+*VT100.selectToClipboard: true
+*VT100.charClass:        33:48,35:48,37-38:48,43-47:48,58:48,61:48,63-64:48,95:48,126:48
+XTerm*loginShell:        true
 UXTerm*loginShell:       true
-UXTerm*termName:         xterm-256color
-UXTerm*faceName:         Terminus 
-UXTerm*faceSize:         10
-UXTerm*font: xft:        xft:Terminus
-UXTerm*saveLines:        32767
-UXTerm*scrollTtyKey:     true
-UXTerm*scrollKey:        true
-UXTerm*scrollTtyOutput:  false
-UXTerm*scrollBar:        false 
-UXTerm*VT100.geometry:   80x24
-UXTerm*rightScrollBar:   true
-UXTerm*jumpScroll:       true
-UXTerm*multiScroll:      true
-UXTerm*toolBar:          false
-UXTerm*metaSendsEscape:  true
-!UXTerm*foreground:       gray60
-!UXTerm*background:       black
-!UXTerm*cursorColor:      green
-UXTerm*cursorBlink:      true
-UXTerm*cursorOffTime:    500
-UXTerm*cursorOnTime:     500
-UXTerm*reverseVideo:     false
-UXTerm*colorBD:          white
-UXTerm*colorBDMode:      true
-UXTerm*colorRVMode:      false
-UXTerm*colorULMode:      true
-UXTerm*wideChars:        false
-UXTerm*boldMode:         false
 
-! --- special colors ---
+! Clipboard and scrolling (Ctrl-Shift-C/V like other terminals)
+*VT100.Translations: #override \
+    Ctrl Shift <Key>C:   copy-selection(CLIPBOARD) \n\
+    Ctrl Shift <Key>V:   insert-selection(CLIPBOARD) \n\
+    Shift <Key>Insert:   insert-selection(PRIMARY) \n\
+    Shift <Key>Up:       scroll-back(1) \n\
+    Shift <Key>Down:     scroll-forw(1) \n\
+    Ctrl <Key>minus:     smaller-vt-font() \n\
+    Ctrl <Key>plus:      larger-vt-font() \n\
+    Ctrl <Key>0:         set-vt-font(d)
 
-UXTerm*background: #0d1926
-UXTerm*foreground: #d9e6f2
-
-! --- standard colors ---
+! ---------------------------------------------------------------- colors (Nord, midnight)
+*VT100.background:  #11141a
+*VT100.foreground:  #d8dee9
+*VT100.cursorColor: #88c0d0
+*VT100.highlightColor:     #2e3440
+*VT100.highlightTextColor: #d8dee9
 
 ! black
-UXTerm*color0: #0b0b0b
-
-! bright_black
-UXTerm*color8: #4f4f4f
-
+*VT100.color0:  #3b4252
+*VT100.color8:  #4c566a
 ! red
-UXTerm*color1: #945a3d
-
-! bright_red
-UXTerm*color9: #c69075
-
+*VT100.color1:  #bf616a
+*VT100.color9:  #bf616a
 ! green
-UXTerm*color2: #3d945a
-
-! bright_green
-UXTerm*color10: #75c690
-
+*VT100.color2:  #a3be8c
+*VT100.color10: #a3be8c
 ! yellow
-UXTerm*color3: #77943d
-
-! bright_yellow
-UXTerm*color11: #abc675
-
+*VT100.color3:  #ebcb8b
+*VT100.color11: #ebcb8b
 ! blue
-UXTerm*color4: #5a3d94
-
-! bright_blue
-UXTerm*color12: #9075c6
-
+*VT100.color4:  #81a1c1
+*VT100.color12: #81a1c1
 ! magenta
-UXTerm*color5: #943d77
-
-! bright_magenta
-UXTerm*color13: #c675ab
-
+*VT100.color5:  #b48ead
+*VT100.color13: #b48ead
 ! cyan
-UXTerm*color6: #3d7794
-
-! bright_cyan
-UXTerm*color14: #75abc6
-
+*VT100.color6:  #88c0d0
+*VT100.color14: #8fbcbb
 ! white
-UXTerm*color7: #d7d7d7
-
-! bright_white
-UXTerm*color15: #ffffff
-
-
-! http://blog.ssokolow.com/archives/2011/05/01/modernizing-xterms-paste/
-! {{{ Quick Reference
-!
-! Scrolling:
-!   Scroll Wheel
-!   Shift-PgUp/PgDn
-!
-! Copy/Paste:
-!   Mouse-Select        : Copy to PRIMARY
-!   Shift + Mouse-Select: Copy to CLIPBOARD
-!
-!   Middle-Click        : Paste from PRIMARY
-!   Shift + Middle-Click: Paste from CLIPBOARD
-!
-!   Ctrl+Shift+V        : Paste from CLIPBOARD
-!   Ctrl+Alt+Shift+V    : Paste from PRIMARY
-!
-
-*VT100.Translations: #override \
-                    Shift <Key>Up:              scroll-back(1) \n\
-                    Shift <Key>Down:            scroll-forw(1) \n\
-                    ~Meta Shift Ctrl <Key>V:    insert-selection(CLIPBOARD) \n\
-                     Meta Shift Ctrl <Key>V:    insert-selection(PRIMARY) \n\
-                    ~Shift <Btn1Up>:            select-end(PRIMARY, CUT_BUFFER0) \n\
-                     Shift <Btn1Up>:            select-end(CLIPBOARD, CUT_BUFFER1) \n\
-                    ~Shift ~Ctrl ~Meta <Btn2Up>:insert-selection(PRIMARY, CUT_BUFFER0) \n\
-                     Shift ~Ctrl ~Meta <Btn2Up>:insert-selection(CLIPBOARD, CUT_BUFFER1)
-                     
-
+*VT100.color7:  #e5e9f0
+*VT100.color15: #eceff4

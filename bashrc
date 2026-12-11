@@ -64,20 +64,6 @@ shopt -s globstar extglob       # ** recursive globs, extended patterns
 shopt -s checkwinsize
 shopt -s no_empty_cmd_completion
 
-# ---------------------------------------------------------------- readline
-bind 'set completion-ignore-case on'
-bind 'set completion-map-case on'           # - and _ are interchangeable
-bind 'set show-all-if-ambiguous on'         # one Tab lists all matches
-bind 'set mark-symlinked-directories on'
-bind 'set colored-stats on'                 # color completions like ls
-bind 'set colored-completion-prefix on'
-bind 'set visible-stats on'
-bind 'set skip-completed-text on'
-bind '"\e[A": history-search-backward'      # Up/Down search history by what's typed
-bind '"\e[B": history-search-forward'
-bind '"\e[1;5C": forward-word'              # Ctrl-Left/Right move by word
-bind '"\e[1;5D": backward-word'
-
 # ---------------------------------------------------------------- aliases
 if command -v lsd >/dev/null; then
     alias ls='lsd'
